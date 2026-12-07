@@ -8,6 +8,30 @@ import { evaluateTrips } from "./lib/compare.ts"
 import { todayIso } from "./lib/dates.ts"
 import { activeRange, usePlanner } from "./store/planner.ts"
 
+/** 票券外形的红色徽标：两侧半圆缺口 + 白色 M。与 public/favicon.svg 同形。 */
+function BrandMark() {
+  return (
+    <svg viewBox="0 0 36 36" className="h-9 w-9 shrink-0" aria-hidden="true">
+      <defs>
+        <mask id="brand-ticket">
+          <rect width="36" height="36" fill="#fff" />
+          <circle cx="0" cy="18" r="4.2" fill="#000" />
+          <circle cx="36" cy="18" r="4.2" fill="#000" />
+        </mask>
+      </defs>
+      <rect width="36" height="36" rx="9" fill="#e10600" mask="url(#brand-ticket)" />
+      <path
+        d="M11 25.2 L14 11.5 L18 20.5 L22 11.5 L25 25.2"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export default function App() {
   const trips = usePlanner((state) => state.trips)
   const rangeKind = usePlanner((state) => state.rangeKind)
@@ -28,11 +52,11 @@ export default function App() {
     <div className="min-h-screen bg-[#f3f5f8] text-slate-900">
       <header className="sticky top-0 z-[600] border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-6 px-4">
-          <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e10600] text-sm font-semibold text-white">申</span>
+          <div className="flex items-center gap-2.5">
+            <BrandMark />
             <div className="leading-tight">
-              <div className="font-semibold">上海地铁</div>
-              <div className="text-xs text-slate-400">Shanghai Metro</div>
+              <div className="whitespace-nowrap font-semibold">让上海地铁更实惠</div>
+              <div className="text-xs text-slate-400">Shanghai Metro Fare Planner</div>
             </div>
           </div>
           <nav className="hidden items-center gap-5 text-sm md:flex">
