@@ -1,0 +1,154 @@
+{
+  "checked": "2026-12-07",
+  "effectiveFrom": "2026-12-01",
+  "fareScopeNote": "普通票价、计次票、一日票、三日票适用于全市轨道交通，不含磁浮线、金山铁路、市域机场线及以后开通的市域线。",
+  "discount": {
+    "id": "monthly-cap",
+    "name": "满额优惠",
+    "alsoCalled": "乘车优惠",
+    "thresholdYuan": 90,
+    "rate": 0.9,
+    "reset": "calendar-month",
+    "stacksWithRidePackage": false,
+    "qualifyingMedia": [
+      "上海公共交通卡",
+      "银行卡",
+      "数字人民币硬钱包",
+      "Metro大都会乘车码",
+      "上海公共交通乘车码",
+      "随申码"
+    ],
+    "coversCityLines": true,
+    "excludes": ["磁浮线", "金山铁路"],
+    "rounding": "官方通稿未公布 9 折的分位取整规则。本应用按四舍五入保留到角估算。",
+    "sources": [
+      "https://fgw.sh.gov.cn/fgw_jjjctk/20261123/f57b63885c514c829ee269ed589ab2b9.html",
+      "https://jtw.sh.gov.cn/xydt/20261130/651e9dbec3c945fa89f3e5d5103070c4.html",
+      "https://www.jfdaily.com/sgh/detail?id=4099466"
+    ]
+  },
+  "priced": [
+    {
+      "id": "count-35",
+      "kind": "ride_package",
+      "name": "轨道交通计次票 · 35次",
+      "shortName": "35次计次票",
+      "priceYuan": 190,
+      "rides": 35,
+      "validDays": 30,
+      "activateWithinDays": 7,
+      "validity": "激活当日及之后 30 个自然日的运营时段",
+      "restrictions": "实名、不可转让；同一证件同时仅持一份，用完可再买；不与满额优惠、公交换乘优惠同享；可享 P+R。每自然年最多退票三次。购买后 7 个自然日内须激活。不含磁浮、金山铁路、市域机场线及以后的市域线。虚拟换乘站 30 分钟内出站换乘计 1 次。"
+    },
+    {
+      "id": "count-45",
+      "kind": "ride_package",
+      "name": "轨道交通计次票 · 45次",
+      "shortName": "45次计次票",
+      "priceYuan": 210,
+      "rides": 45,
+      "validDays": 30,
+      "activateWithinDays": 7,
+      "validity": "激活当日及之后 30 个自然日的运营时段",
+      "restrictions": "与 35 次计次票相同。"
+    },
+    {
+      "id": "count-60",
+      "kind": "ride_package",
+      "name": "轨道交通计次票 · 60次",
+      "shortName": "60次计次票",
+      "priceYuan": 270,
+      "rides": 60,
+      "validDays": 30,
+      "activateWithinDays": 7,
+      "validity": "激活当日及之后 30 个自然日的运营时段",
+      "restrictions": "与 35 次计次票相同。"
+    },
+    {
+      "id": "count-90",
+      "kind": "ride_package",
+      "name": "轨道交通计次票 · 90次",
+      "shortName": "90次计次票",
+      "priceYuan": 390,
+      "rides": 90,
+      "validDays": 30,
+      "activateWithinDays": 7,
+      "validity": "激活当日及之后 30 个自然日的运营时段",
+      "restrictions": "与 35 次计次票相同。"
+    },
+    {
+      "id": "day-1",
+      "kind": "day_pass",
+      "name": "一日票",
+      "shortName": "一日票",
+      "priceYuan": 24,
+      "spanDays": 1,
+      "rides": null,
+      "validity": "首次进站起 24 小时内的运营时段，单人不限次数",
+      "restrictions": "出站不回收。同一站点 5 分钟内不得再次进站。不含磁浮、金山铁路、市域机场线及以后的市域线。本工具没有钟点，按一个自然日近似这 24 小时。"
+    },
+    {
+      "id": "day-3",
+      "kind": "day_pass",
+      "name": "三日票",
+      "shortName": "三日票",
+      "priceYuan": 60,
+      "spanDays": 3,
+      "rides": null,
+      "validity": "首次进站起 72 小时内的运营时段，单人不限次数",
+      "restrictions": "与一日票相同。本工具按连续 3 个自然日近似 72 小时。"
+    }
+  ],
+  "unavailable": [
+    {
+      "id": "period-30",
+      "status": "不存在",
+      "name": "30日不限次定期票",
+      "note": "截至 2026-12-07，发改委复函、交通委通稿和申通优惠说明里没有 30 日不限次定期票。示意稿中的「定期票 30日 ¥210」不能当作在售产品。210 元对应的是 45 次计次票，不是月票。"
+    },
+    {
+      "id": "count-10",
+      "status": "不存在",
+      "name": "10次票",
+      "note": "示意稿中的「次卡 10次 ¥180」没有对应的在售产品。在售计次票是 35 / 45 / 60 / 90 次四档。"
+    },
+    {
+      "id": "suishenxing-day",
+      "status": "无法核实",
+      "name": "随申行联程日票（一日 / 三日 / 七日）",
+      "note": "产品存在，2026-12-01 起调整售价，可乘地铁、公交和轮渡。市交通委和申通通稿确认了调价，但检索到的官方正文没有写出新的金额，因此这里不报价。二手报道中的 26 / 62 / 112 元未当作官方价格使用。"
+    },
+    {
+      "id": "maglev-combo",
+      "status": "无法核实",
+      "name": "磁浮地铁一票通",
+      "note": "本次检索到的发改委、交通委、申通通稿没有给出调价后的磁浮地铁一票通售价，不作为报价方案。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "关于优化上海市轨道交通票价机制的复函",
+      "docNo": "沪发改价调〔2026〕58号",
+      "url": "https://fgw.sh.gov.cn/fgw_jjjctk/20261123/f57b63885c514c829ee269ed589ab2b9.html",
+      "date": "2026-11-23"
+    },
+    {
+      "title": "12月1日最新轨道交通票价及优惠措施正式实施",
+      "publisher": "上海市交通委员会",
+      "url": "https://jtw.sh.gov.cn/xydt/20261130/651e9dbec3c945fa89f3e5d5103070c4.html",
+      "date": "2026-11-30"
+    },
+    {
+      "title": "12月1日起，最新轨道交通票价及优惠措施全面实施",
+      "publisher": "上观新闻（转申通地铁集团、随申行）",
+      "url": "https://www.jfdaily.com/sgh/detail?id=4099466",
+      "date": "2026-11-23"
+    },
+    {
+      "title": "关于新票价优惠 Q&A",
+      "publisher": "上观新闻（转申通）",
+      "url": "https://www.jfdaily.com.cn/sgh/detail?id=4101963",
+      "date": "2026-11-27"
+    }
+  ]
+}
