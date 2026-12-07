@@ -79,12 +79,17 @@ export default function App() {
         </section>
       </main>
 
+      <footer className="mx-auto max-w-[1440px] px-4 pb-8 pt-1 text-center text-xs text-slate-400">
+        开发者：Xawn
+      </footer>
+
       <Modal open={about} onOpenChange={setAbout} title="关于这个计算器">
         <div className="space-y-3 text-sm leading-6 text-slate-600">
           <p>它只回答一件事：按你反复要坐的那些程，单程、满额优惠、计次票和日票，哪一种实际花得少。</p>
           <p>票价按两站之间的最短里程估算，不看地图上画出来的那条推荐路径。里程来自公开的站间距，不是申通公布的计费里程表，所以结果是估算。</p>
           <p>2026 和 2027 年的放假调休来自国务院办公厅通知。更晚的年份如果还没公布，页面会直接写明。</p>
           <p>示意稿里的「10 次 ¥180」和「30 日定期票 ¥210」没有对应的在售产品，比较表里标成不存在，不参与报价。</p>
+          <p className="text-slate-400">开发者：Xawn</p>
         </div>
       </Modal>
       <Modal open={help} onOpenChange={setHelp} title="使用说明">
