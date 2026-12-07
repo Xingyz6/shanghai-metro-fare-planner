@@ -162,6 +162,8 @@ function PlanRow({
       </button>
     )
   }
+  const isDay = plan.id.startsWith("day-")
+  const isPack = plan.id.startsWith("count-")
   return (
     <button
       onClick={onToggle}
@@ -176,9 +178,16 @@ function PlanRow({
             )}
           </div>
           <div className="mt-1 text-xs text-slate-500">
-            购入 ¥ {formatYuanFromFen(plan.purchaseFen)} · 额外单程 ¥ {formatYuanFromFen(plan.extraFen)}
-            {plan.unusedRides != null ? ` · 未使用 ${plan.unusedRides} 次` : ""}
-            {plan.id.startsWith("count-") ? ` · 浪费风险${RISK[plan.wasteRisk]}` : ""}
+            {isDay || isPack ? (
+              <>
+                {plan.verdict === "skip" ? "最省买法 " : "购入 "}
+                {plan.units} {isDay ? "张" : "份"} ¥ {formatYuanFromFen(plan.purchaseFen)} · 额外单程 ¥{" "}
+                {formatYuanFromFen(plan.extraFen)} · 覆盖 {plan.ridesCovered}/{plan.ridesTotal} 次
+                {isPack ? ` · 浪费风险${RISK[plan.wasteRisk]}` : ""}
+              </>
+            ) : (
+              <>额外单程 ¥ {formatYuanFromFen(plan.extraFen)}</>
+            )}
           </div>
         </div>
         <div className="shrink-0 text-right">

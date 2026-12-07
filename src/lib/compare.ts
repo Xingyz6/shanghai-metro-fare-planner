@@ -38,6 +38,8 @@ export type PlanResult = {
   status: "priced" | "unavailable"
   unavailableLabel?: string
   verdict: PlanVerdict
+  /** 实际买了几份计次票 / 几张日票；单程和满额优惠为 0。 */
+  units: number
   purchaseFen: number
   extraFen: number
   totalFen: number
@@ -125,6 +127,7 @@ export function evaluateTrips(
       status: "unavailable",
       unavailableLabel: item.status,
       verdict: "base",
+      units: 0,
       purchaseFen: 0,
       extraFen: 0,
       totalFen: 0,
@@ -167,6 +170,7 @@ function singlePlan(rides: DiscountRide[], singleFen: number): PlanResult {
     shortName: "单程票",
     status: "priced",
     verdict: "base",
+    units: 0,
     purchaseFen: 0,
     extraFen: singleFen,
     totalFen: singleFen,
@@ -200,6 +204,7 @@ function discountPlan(
       status: "unavailable",
       unavailableLabel: "不适用",
       verdict: "base",
+      units: 0,
       purchaseFen: 0,
       extraFen: 0,
       totalFen: 0,
@@ -243,6 +248,7 @@ function discountPlan(
     shortName: "满额优惠",
     status: "priced",
     verdict: "base",
+    units: 0,
     purchaseFen: 0,
     extraFen: applied.totalFen,
     totalFen: applied.totalFen,
@@ -287,6 +293,7 @@ function packagePlan(
       shortName: product.shortName,
       status: "priced",
       verdict: "skip",
+      units: 1,
       purchaseFen: priceFen,
       extraFen: forced.totalFen - priceFen,
       totalFen: forced.totalFen,
@@ -314,6 +321,7 @@ function packagePlan(
     shortName: product.shortName,
     status: "priced",
     verdict: "buy",
+    units: solved.packages,
     purchaseFen: solved.packages * product.priceYuan * 100,
     extraFen: solved.extraFen,
     totalFen: solved.totalFen,
@@ -360,6 +368,7 @@ function dayPassPlan(
       shortName: product.shortName,
       status: "priced",
       verdict: "skip",
+      units: 1,
       purchaseFen: priceFen,
       extraFen: allFen - best.fareFen,
       totalFen,
@@ -384,6 +393,7 @@ function dayPassPlan(
     shortName: product.shortName,
     status: "priced",
     verdict: "buy",
+    units: solved.passes,
     purchaseFen: solved.passes * product.priceYuan * 100,
     extraFen: solved.extraFen,
     totalFen: solved.totalFen,
