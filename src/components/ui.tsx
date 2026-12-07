@@ -6,7 +6,7 @@ import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } f
 import { cn } from "../lib/utils.ts"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap transition disabled:pointer-events-none disabled:opacity-40",
+  "press-spring inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       variant: {

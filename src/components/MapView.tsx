@@ -203,13 +203,13 @@ export function MapView() {
         </div>
 
         <div className="pointer-events-auto absolute right-3 top-3 flex flex-col gap-2">
-          <button className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-lg" onClick={() => map?.zoomIn()} aria-label="放大">
+          <button className="press-spring grid h-10 w-10 place-items-center rounded-xl bg-white shadow-lg" onClick={() => map?.zoomIn()} aria-label="放大">
             <Plus className="h-4 w-4" />
           </button>
-          <button className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-lg" onClick={() => map?.zoomOut()} aria-label="缩小">
+          <button className="press-spring grid h-10 w-10 place-items-center rounded-xl bg-white shadow-lg" onClick={() => map?.zoomOut()} aria-label="缩小">
             <Minus className="h-4 w-4" />
           </button>
-          <button className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-lg" onClick={resetView} aria-label="回到上海">
+          <button className="press-spring grid h-10 w-10 place-items-center rounded-xl bg-white shadow-lg" onClick={resetView} aria-label="回到上海">
             <LocateFixed className="h-4 w-4" />
           </button>
         </div>
@@ -247,7 +247,7 @@ export function MapView() {
                   <button
                     aria-label="关闭"
                     onClick={clearSelection}
-                    className="-mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
+                    className="press-spring -mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -272,7 +272,7 @@ export function MapView() {
                   <button
                     aria-label="关闭"
                     onClick={clearSelection}
-                    className="-mr-1 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
+                    className="press-spring -mr-1 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -317,7 +317,7 @@ function LayerButton({ active, onClick, children }: { active: boolean; onClick: 
   return (
     <button
       onClick={onClick}
-      className={`rounded-full px-3 py-1.5 text-xs shadow ${active ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}
+      className={`press-spring rounded-full px-3 py-1.5 text-xs shadow ${active ? "bg-blue-600 text-white" : "bg-white text-slate-600"}`}
     >
       {children}
     </button>

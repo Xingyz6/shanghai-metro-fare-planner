@@ -51,14 +51,14 @@ export function ComparePanel({ evaluation }: { evaluation: Evaluation }) {
         {(["7", "30", "90"] as const).map((kind) => (
           <button
             key={kind}
-            className={`rounded-full px-3 py-1.5 text-sm ${rangeKind === kind ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}
+            className={`press-spring rounded-full px-3 py-1.5 text-sm ${rangeKind === kind ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}
             onClick={() => setRangeKind(kind)}
           >
             未来{kind}天
           </button>
         ))}
         <button
-          className={`rounded-full px-3 py-1.5 text-sm ${rangeKind === "custom" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}
+          className={`press-spring rounded-full px-3 py-1.5 text-sm ${rangeKind === "custom" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}
           onClick={() => setRangeKind("custom")}
         >
           自定义

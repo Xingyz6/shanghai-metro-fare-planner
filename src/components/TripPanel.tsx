@@ -242,7 +242,7 @@ export function TripPanel({ evaluation }: { evaluation: Evaluation }) {
                   return (
                     <button
                       key={day}
-                      className={`h-8 w-8 rounded-full text-sm ${selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}
+                      className={`press-spring h-8 w-8 rounded-full text-sm ${selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}
                       onClick={() => editDraft({ ...draft, repeat: toggleWeekday(draft.repeat, day) })}
                     >
                       {label}
@@ -340,7 +340,7 @@ function DateList({ dates, onChange }: { dates: string[]; onChange: (dates: stri
       </div>
       <div className="mt-2 flex flex-wrap gap-1">
         {dates.map((date) => (
-          <button key={date} className="rounded-full bg-slate-100 px-2 py-1 text-xs" onClick={() => onChange(dates.filter((item) => item !== date))}>
+          <button key={date} className="press-spring rounded-full bg-slate-100 px-2 py-1 text-xs" onClick={() => onChange(dates.filter((item) => item !== date))}>
             {date} ×
           </button>
         ))}
@@ -351,7 +351,7 @@ function DateList({ dates, onChange }: { dates: string[]; onChange: (dates: stri
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button aria-label={label} title={label} className="grid h-8 w-8 place-items-center rounded-full text-slate-500 hover:bg-slate-100" onClick={onClick}>
+    <button aria-label={label} title={label} className="press-spring grid h-8 w-8 place-items-center rounded-full text-slate-500 hover:bg-slate-100" onClick={onClick}>
       {children}
     </button>
   )

@@ -30,3 +30,28 @@ input,
 select {
   font-family: inherit;
 }
+
+/*
+ * 按下回弹：按下 70ms 缩到 0.93，松开 260ms 用带过冲的曲线弹回。
+ * 颜色类过渡仍走 150ms，只有 transform 用回弹曲线。
+ */
+.press-spring {
+  transition-property: background-color, color, border-color, box-shadow, opacity, transform;
+  transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 260ms;
+  transition-timing-function: ease, ease, ease, ease, ease, cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.press-spring:active {
+  transform: scale(0.93);
+  transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 70ms;
+  transition-timing-function: ease, ease, ease, ease, ease, cubic-bezier(0.3, 0, 0.7, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-spring,
+  .press-spring:active {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}
