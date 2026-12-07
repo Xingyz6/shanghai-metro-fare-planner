@@ -169,7 +169,12 @@ function PlanRow({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="font-medium text-slate-900">{plan.name}</div>
+          <div className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
+            {plan.name}
+            {plan.verdict === "skip" && (
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-normal text-amber-700">不划算</span>
+            )}
+          </div>
           <div className="mt-1 text-xs text-slate-500">
             购入 ¥ {formatYuanFromFen(plan.purchaseFen)} · 额外单程 ¥ {formatYuanFromFen(plan.extraFen)}
             {plan.unusedRides != null ? ` · 未使用 ${plan.unusedRides} 次` : ""}

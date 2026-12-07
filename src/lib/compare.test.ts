@@ -41,7 +41,7 @@ describe("plan comparison", () => {
     expect(discount?.unavailableLabel).toBe("不适用")
   })
 
-  it("does not buy a package for a single cheap ride", () => {
+  it("prices a package at its own price when buying it is not worth it", () => {
     const result = evaluateTrips(
       [commute({ direction: "oneway", repeat: { kind: "dates", dates: ["2026-12-07"] } })],
       "2026-12-07",
@@ -49,9 +49,13 @@ describe("plan comparison", () => {
       { qualifies: true, priorYuan: 0 },
     )
     const pack = result.plans.find((plan) => plan.id === "count-35")
-    expect(pack?.ridesCovered).toBe(0)
-    expect(pack?.unusedRides).toBe(0)
-    expect(pack?.totalFen).toBe(400)
+    // 一趟 4 元，35 次票 190 元：金额按买票算（190），不能退化成单程的 4 元。
+    expect(pack?.verdict).toBe("skip")
+    expect(pack?.purchaseFen).toBe(19000)
+    expect(pack?.totalFen).toBe(19000)
+    expect(pack?.ridesCovered).toBe(1)
+    expect(pack?.unusedRides).toBe(34)
+    expect(pack?.savingFen).toBeLessThan(0)
     expect(result.bestId).toBe("single")
   })
 

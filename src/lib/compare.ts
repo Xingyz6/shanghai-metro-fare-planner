@@ -24,12 +24,20 @@ export type TripInput = {
 
 export type WasteRisk = "none" | "low" | "medium" | "high"
 
+/**
+ * base = 计价方式本身（单程、满额优惠），不涉及买票。
+ * buy  = 这个区间里买这份票确实更省，金额按买票算。
+ * skip = 买这份票不省，金额按「最省的买法（至少买一份）」算，界面标不划算。
+ */
+export type PlanVerdict = "base" | "buy" | "skip"
+
 export type PlanResult = {
   id: string
   name: string
   shortName: string
   status: "priced" | "unavailable"
   unavailableLabel?: string
+  verdict: PlanVerdict
   purchaseFen: number
   extraFen: number
   totalFen: number
@@ -116,6 +124,7 @@ export function evaluateTrips(
       shortName: item.name,
       status: "unavailable",
       unavailableLabel: item.status,
+      verdict: "base",
       purchaseFen: 0,
       extraFen: 0,
       totalFen: 0,
@@ -157,6 +166,7 @@ function singlePlan(rides: DiscountRide[], singleFen: number): PlanResult {
     name: "单程票",
     shortName: "单程票",
     status: "priced",
+    verdict: "base",
     purchaseFen: 0,
     extraFen: singleFen,
     totalFen: singleFen,
@@ -189,6 +199,7 @@ function discountPlan(
       shortName: "满额优惠",
       status: "unavailable",
       unavailableLabel: "不适用",
+      verdict: "base",
       purchaseFen: 0,
       extraFen: 0,
       totalFen: 0,
@@ -231,6 +242,7 @@ function discountPlan(
     name: "单程票 + 满额优惠",
     shortName: "满额优惠",
     status: "priced",
+    verdict: "base",
     purchaseFen: 0,
     extraFen: applied.totalFen,
     totalFen: applied.totalFen,
@@ -258,6 +270,42 @@ function packagePlan(
     product.priceYuan * 100,
     product.validDays ?? 30,
   )
+  const priceFen = product.priceYuan * 100
+  if (solved.packages === 0 && rides.length > 0) {
+    // 买票反而更贵：这一行按「最省的买法」报价（至少买一份），并标不划算。
+    const forced = onePackCost(
+      rides.map((ride) => ({ date: ride.date, fareFen: ride.fareYuan * 100 })),
+      product.rides,
+      priceFen,
+      product.validDays ?? 30,
+    )
+    const unused = product.rides - forced.covered
+    const unusedValue = Math.round((unused / product.rides) * priceFen)
+    return {
+      id: product.id,
+      name: product.name,
+      shortName: product.shortName,
+      status: "priced",
+      verdict: "skip",
+      purchaseFen: priceFen,
+      extraFen: forced.totalFen - priceFen,
+      totalFen: forced.totalFen,
+      ridesTotal: rides.length,
+      ridesCovered: forced.covered,
+      unusedRides: unused,
+      unusedValueFen: unusedValue,
+      validity: product.validity,
+      restrictions: product.restrictions,
+      savingFen: singleFen - forced.totalFen,
+      wasteRisk: wasteRatio(unused, product.rides),
+      basis: [
+        `售价 ${product.priceYuan} 元 / ${product.rides} 次，单次折合 ${(product.priceYuan / product.rides).toFixed(2)} 元。`,
+        `你这 ${rides.length} 程按单程是 ${formatYuanFromFen(singleFen)} 元。最省的买法是买 1 份：覆盖 ${forced.covered} 次，剩下 ${rides.length - forced.covered} 程仍按单程原价。`,
+        `买 1 份 + 剩余单程 = ${formatYuanFromFen(forced.totalFen)} 元，比不买贵 ${formatYuanFromFen(forced.totalFen - singleFen)} 元，所以这一栏不建议购买。`,
+        "买更多份只会更贵：区间里坐得少，多买的次数用不掉，按售价分摊后也不能退。",
+      ],
+    }
+  }
   const unusedValue = solved.packages === 0 ? 0 : Math.round((solved.unused / (solved.packages * product.rides)) * solved.packages * product.priceYuan * 100)
   const risk = wasteRatio(solved.unused, solved.packages * product.rides)
   return {
@@ -265,6 +313,7 @@ function packagePlan(
     name: product.name,
     shortName: product.shortName,
     status: "priced",
+    verdict: "buy",
     purchaseFen: solved.packages * product.priceYuan * 100,
     extraFen: solved.extraFen,
     totalFen: solved.totalFen,
@@ -298,11 +347,43 @@ function dayPassPlan(
     span,
   )
   const emptyRatio = solved.passDays === 0 ? 0 : solved.emptyDays / solved.passDays
+  const priceFen = product.priceYuan * 100
+  if (solved.passes === 0 && rides.length > 0) {
+    // 这张票在区间里从来没划算过：按「买一张」的实际代价报价，并标不划算。
+    const days = dayBuckets(rides.map((ride) => ({ date: ride.date, fareFen: ride.fareYuan * 100 })))
+    const allFen = days.reduce((sum, day) => sum + day.fareFen, 0)
+    const best = bestWindow(days, span)
+    const totalFen = priceFen + allFen - best.fareFen
+    return {
+      id: product.id,
+      name: product.name,
+      shortName: product.shortName,
+      status: "priced",
+      verdict: "skip",
+      purchaseFen: priceFen,
+      extraFen: allFen - best.fareFen,
+      totalFen,
+      ridesTotal: rides.length,
+      ridesCovered: best.covered,
+      unusedRides: null,
+      unusedValueFen: null,
+      validity: product.validity,
+      restrictions: product.restrictions,
+      savingFen: singleFen - totalFen,
+      wasteRisk: "none",
+      basis: [
+        `售价 ${product.priceYuan} 元，覆盖连续 ${span} 个自然日。`,
+        `行程里最贵的一段 ${span} 天合计 ${formatYuanFromFen(best.fareFen)} 元，还不够一张票钱。`,
+        `买 1 张 + 其余日子单程 = ${formatYuanFromFen(totalFen)} 元，比不买贵 ${formatYuanFromFen(totalFen - singleFen)} 元，所以这一栏不建议购买。`,
+      ],
+    }
+  }
   return {
     id: product.id,
     name: product.name,
     shortName: product.shortName,
     status: "priced",
+    verdict: "buy",
     purchaseFen: solved.passes * product.priceYuan * 100,
     extraFen: solved.extraFen,
     totalFen: solved.totalFen,
@@ -324,6 +405,47 @@ function dayPassPlan(
 }
 
 type PackRide = { date: string; fareFen: number }
+
+/** 每张计次票从第一趟要抵扣的那天起算，30 天窗口内最多覆盖 count 次，其余按单程。 */
+function onePackCost(rides: PackRide[], count: number, priceFen: number, validDays: number) {
+  const start = rides[0]?.date
+  if (!start) return { totalFen: priceFen, covered: 0 }
+  const end = addDays(start, validDays - 1)
+  let covered = 0
+  while (covered < rides.length && covered < count && (rides[covered]?.date ?? "") <= end) covered += 1
+  const restFen = rides.slice(covered).reduce((sum, ride) => sum + ride.fareFen, 0)
+  return { totalFen: priceFen + restFen, covered }
+}
+
+/** 连续的自然日，没有行程的日子也保留，日票按自然日覆盖。 */
+function dayBuckets(rides: PackRide[]): DayBucket[] {
+  if (rides.length === 0) return []
+  const first = rides[0]?.date ?? ""
+  const last = rides[rides.length - 1]?.date ?? first
+  const fareByDay = new Map<string, DayBucket>()
+  for (const ride of rides) {
+    const row = fareByDay.get(ride.date) ?? { date: ride.date, fareFen: 0, rideCount: 0 }
+    row.fareFen += ride.fareFen
+    row.rideCount += 1
+    fareByDay.set(ride.date, row)
+  }
+  return eachDate(first, last).map((date) => fareByDay.get(date) ?? { date, fareFen: 0, rideCount: 0 })
+}
+
+/** 买一张最划算的日票能覆盖哪一段：窗口内单程合计最大的一段。 */
+function bestWindow(days: DayBucket[], span: number) {
+  let best = { fareFen: 0, covered: 0 }
+  for (let i = 0; i < days.length; i++) {
+    let fareFen = 0
+    let covered = 0
+    for (let k = 0; k < span && i + k < days.length; k++) {
+      fareFen += days[i + k]?.fareFen ?? 0
+      covered += days[i + k]?.rideCount ?? 0
+    }
+    if (fareFen > best.fareFen) best = { fareFen, covered }
+  }
+  return best
+}
 
 function solvePackage(rides: PackRide[], count: number, priceFen: number, validDays: number) {
   const n = rides.length
@@ -379,18 +501,7 @@ function solveDayPass(rides: PackRide[], priceFen: number, span: number) {
   if (rides.length === 0) {
     return { totalFen: 0, passes: 0, covered: 0, extraFen: 0, emptyDays: 0, passDays: 0 }
   }
-  const first = rides[0]?.date ?? ""
-  const last = rides[rides.length - 1]?.date ?? first
-  const fareByDay = new Map<string, DayBucket>()
-  for (const ride of rides) {
-    const row = fareByDay.get(ride.date) ?? { date: ride.date, fareFen: 0, rideCount: 0 }
-    row.fareFen += ride.fareFen
-    row.rideCount += 1
-    fareByDay.set(ride.date, row)
-  }
-  const days = eachDate(first, last).map(
-    (date) => fareByDay.get(date) ?? { date, fareFen: 0, rideCount: 0 },
-  )
+  const days = dayBuckets(rides)
   const memo = new Map<number, { cost: number; pass: boolean }>()
   function dp(i: number): number {
     if (i >= days.length) return 0
