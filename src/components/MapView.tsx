@@ -111,7 +111,7 @@ export function MapView() {
             url="https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}"
             subdomains={["1", "2", "3", "4"]}
             maxZoom={18}
-            attribution="© 高德软件 · 无密钥栅格，个人非商业使用"
+            attribution="© 高德 · 个人非商业使用"
             eventHandlers={{ tileerror: () => setTileTrouble(true) }}
           />
         )}
