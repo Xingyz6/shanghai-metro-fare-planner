@@ -46,7 +46,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-[1440px] px-3 py-3 md:px-5">
-        <section className="h-[48vh] min-h-[320px] overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] md:h-[58vh]">
+        <section className="isolate h-[48vh] min-h-[320px] overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] md:h-[58vh]">
           <MapView />
         </section>
         <section className="mt-4 grid items-start gap-4 lg:grid-cols-2">
