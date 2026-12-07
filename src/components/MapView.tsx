@@ -78,6 +78,12 @@ export function MapView() {
   }, [map])
 
   const dotBase = zoom >= 10 ? (zoom >= 15 ? 5 : zoom >= 13 ? 4 : zoom >= 12 ? 3 : 2.2) : 2.2
+  // 线宽同样跟缩放走：全市视野下细一点，才不会连成一片。
+  const lineWeight = (shared: boolean) => {
+    const base = zoom >= 16 ? 6 : zoom >= 14 ? 4.5 : zoom >= 12 ? 3 : 2.2
+    return shared ? base + 1 : base
+  }
+  const routeWeight = () => (zoom >= 14 ? 7 : zoom >= 12 ? 5.5 : 4)
   const dotRadius = (selected: boolean, onRoute: boolean, fareScope: boolean) => {
     const scale = compact ? 0.9 : 1
     if (selected) return Math.round((dotBase + (zoom >= 13 ? 3 : 2)) * scale * 10) / 10
@@ -133,12 +139,12 @@ export function MapView() {
               <Polyline
                 key={`${edge.line}-${edge.from}-${edge.to}`}
                 positions={[from, to]}
-                pathOptions={{ color: lineColor(edge.lines[0] ?? edge.line), weight: edge.sharedTrack ? 5 : 3.5, opacity: 0.9 }}
+                pathOptions={{ color: lineColor(edge.lines[0] ?? edge.line), weight: lineWeight(edge.sharedTrack), opacity: 0.9 }}
               />
             )
           })}
         {routePositions.length > 1 && (
-          <Polyline positions={routePositions} pathOptions={{ color: "#2563eb", weight: 7, opacity: 0.95 }} />
+          <Polyline positions={routePositions} pathOptions={{ color: "#2563eb", weight: routeWeight(), opacity: 0.95 }} />
         )}
         {showStations &&
           stations.map((station) => {
