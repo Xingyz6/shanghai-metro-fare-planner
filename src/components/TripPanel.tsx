@@ -3,7 +3,6 @@ import { useMemo, useState, type ReactNode } from "react"
 import type { Evaluation } from "../lib/compare.ts"
 import { formatYuanFromFen } from "../lib/dates.ts"
 import { kmLabel as km } from "../lib/fare.ts"
-import { stations } from "../lib/network.ts"
 import { stationName } from "../lib/network.ts"
 import { searchStations } from "../lib/search.ts"
 import { describeRule, type RepeatRule } from "../lib/schedule.ts"
@@ -281,43 +280,47 @@ export function TripPanel({ evaluation }: { evaluation: Evaluation }) {
 
 function StationField({ label, value, onChange }: { label: string; value: string; onChange: (id: string) => void }) {
   const [text, setText] = useState("")
-  const hits = useMemo(() => (text ? searchStations(text, 6) : []), [text])
-  const fareStations = stations.filter((station) => station.fareScope)
+  const [open, setOpen] = useState(false)
+  const hits = useMemo(() => (text ? searchStations(text, 8).filter((station) => station.fareScope).slice(0, 6) : []), [text])
+  const inputId = `station-${label}`
   return (
-    <label className="block text-sm text-slate-600">
-      {label}
+    <div className="block text-sm text-slate-600">
+      <label htmlFor={inputId}>{label}</label>
       <input
+        id={inputId}
+        autoComplete="off"
         className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3"
         value={text || (value ? stationName(value) : "")}
         placeholder="搜索站名或拼音"
         onChange={(event) => {
           setText(event.target.value)
+          setOpen(true)
           onChange("")
         }}
-        list={`${label}-stations`}
+        onFocus={() => setOpen(true)}
+        onBlur={() => window.setTimeout(() => setOpen(false), 120)}
       />
-      <datalist id={`${label}-stations`}>
-        {(hits.length ? hits : fareStations.slice(0, 0)).map((station) => (
-          <option key={station.id} value={station.name} />
-        ))}
-      </datalist>
-      {hits.length > 0 && (
-        <div className="mt-1 overflow-hidden rounded-xl border border-slate-100">
-          {hits.filter((station) => station.fareScope).map((station) => (
+      {open && text.length > 0 && (
+        <div className="mt-1 overflow-hidden rounded-xl border border-slate-100 bg-white">
+          {hits.length === 0 && <p className="px-3 py-1.5 text-xs text-slate-400">没有匹配的站</p>}
+          {hits.map((station) => (
             <button
               key={station.id}
-              className="block w-full px-3 py-1.5 text-left hover:bg-slate-50"
-              onClick={() => {
+              className="press-spring block w-full px-3 py-1.5 text-left hover:bg-slate-50"
+              onMouseDown={(event) => {
+                event.preventDefault()
                 onChange(station.id)
                 setText("")
+                setOpen(false)
               }}
+              onClick={(event) => event.preventDefault()}
             >
               {station.name}
             </button>
           ))}
         </div>
       )}
-    </label>
+    </div>
   )
 }
 
