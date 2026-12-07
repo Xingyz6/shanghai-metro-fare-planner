@@ -49,9 +49,9 @@ export function wgs84ToGcj02(lng: number, lat: number): { lng: number; lat: numb
   return { lng: lng + dLng, lat: lat + dLat }
 }
 
-export type BasemapId = "amap" | "osm" | "tianditu"
+export type BasemapId = "amap" | "tianditu"
 
-/** AMap tiles are GCJ-02 painted into Web Mercator. OSM and Tianditu vec_w are WGS-84. */
+/** AMap tiles are GCJ-02 painted into Web Mercator. Tianditu vec_w is WGS-84. */
 export function projectForBasemap(
   lng: number,
   lat: number,

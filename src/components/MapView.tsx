@@ -44,7 +44,9 @@ export function MapView() {
   const [query, setQuery] = useState("")
   const [tileTrouble, setTileTrouble] = useState(false)
 
-  const activeBasemap: BasemapId = basemap === "tianditu" && !tiandituKey ? "amap" : basemap
+  // Stored plans may still hold a basemap id that no longer exists; fall back to AMap.
+  const preferred: BasemapId = basemap === "tianditu" ? "tianditu" : "amap"
+  const activeBasemap: BasemapId = preferred === "tianditu" && !tiandituKey ? "amap" : preferred
   const center = projectForBasemap(SHANGHAI.lng, SHANGHAI.lat, activeBasemap)
   const results = searchStations(query, 8)
   const quote = originId && destId ? quoteFare(originId, destId) : null
@@ -78,14 +80,6 @@ export function MapView() {
             subdomains={["1", "2", "3", "4"]}
             maxZoom={18}
             attribution="© 高德软件 · 无密钥栅格，个人非商业使用"
-            eventHandlers={{ tileerror: () => setTileTrouble(true) }}
-          />
-        )}
-        {activeBasemap === "osm" && (
-          <TileLayer
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            maxZoom={19}
-            attribution="© OpenStreetMap 贡献者"
             eventHandlers={{ tileerror: () => setTileTrouble(true) }}
           />
         )}
@@ -198,11 +192,8 @@ export function MapView() {
           <LayerButton active={activeBasemap === "amap"} onClick={() => { setTileTrouble(false); setBasemap("amap") }}>
             高德
           </LayerButton>
-          <LayerButton active={activeBasemap === "osm"} onClick={() => { setTileTrouble(false); setBasemap("osm") }}>
-            街道图
-          </LayerButton>
           {tiandituKey && (
-            <LayerButton active={activeBasemap === "tianditu"} onClick={() => setBasemap("tianditu")}>
+            <LayerButton active={activeBasemap === "tianditu"} onClick={() => { setTileTrouble(false); setBasemap("tianditu") }}>
               天地图
             </LayerButton>
           )}
@@ -240,7 +231,7 @@ export function MapView() {
 
         {tileTrouble && (
           <div className="pointer-events-auto absolute left-3 top-16 max-w-sm rounded-xl bg-white px-3 py-2 text-xs text-slate-600 shadow">
-            当前底图没有加载出来。可以改用另一层：高德从境内服务器取图，街道图来自 OpenStreetMap，在境内可能打不开。
+            底图没有加载出来。高德栅格从境内服务器取图，请检查网络后重试，或稍后再打开。
           </div>
         )}
       </div>
