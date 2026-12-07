@@ -1,6 +1,6 @@
-import { LocateFixed, Minus, Plus, Search } from "lucide-react"
+import { LocateFixed, Minus, Plus, Search, X } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
-import { CircleMarker, MapContainer, Polyline, TileLayer, useMap } from "react-leaflet"
+import { AttributionControl, CircleMarker, MapContainer, Polyline, TileLayer, useMap } from "react-leaflet"
 import type { BasemapId } from "../lib/geo.ts"
 import { projectForBasemap } from "../lib/geo.ts"
 import { edges, lineColor, stationById, stationName, stations } from "../lib/network.ts"
@@ -40,10 +40,12 @@ export function MapView() {
   const originId = usePlanner((state) => state.originId)
   const destId = usePlanner((state) => state.destId)
   const pickStation = usePlanner((state) => state.pickStation)
+  const clearSelection = usePlanner((state) => state.clearSelection)
   const requestCompose = usePlanner((state) => state.requestCompose)
   const [map, setMap] = useState<ReturnType<typeof useMap> | null>(null)
   const [query, setQuery] = useState("")
   const [tileTrouble, setTileTrouble] = useState(false)
+  const [zoom, setZoom] = useState(11)
   const compact = useMediaQuery(COMPACT_QUERY)
 
   // Stored plans may still hold a basemap id that no longer exists; fall back to AMap.
@@ -64,6 +66,26 @@ export function MapView() {
     map.fitBounds(routePositions, { padding: [48, 48], maxZoom: 14 })
   }, [map, routePositions])
 
+  // 站点圆点随缩放变化：全市视野时不糊成一坨，放大后仍可点。
+  useEffect(() => {
+    if (!map) return
+    const update = () => setZoom(map.getZoom())
+    update()
+    map.on("zoomend", update)
+    return () => {
+      map.off("zoomend", update)
+    }
+  }, [map])
+
+  const dotBase = zoom >= 10 ? (zoom >= 15 ? 5 : zoom >= 13 ? 4 : zoom >= 12 ? 3 : 2.2) : 2.2
+  const dotRadius = (selected: boolean, onRoute: boolean, fareScope: boolean) => {
+    const scale = compact ? 0.9 : 1
+    if (selected) return Math.round((dotBase + (zoom >= 13 ? 3 : 2)) * scale * 10) / 10
+    if (!fareScope) return Math.round(dotBase * 0.7 * scale * 10) / 10
+    if (onRoute) return Math.round((dotBase + 1) * scale * 10) / 10
+    return Math.round(dotBase * scale * 10) / 10
+  }
+
   const resetView = () => map?.setView([center.lat, center.lng], 11)
 
   return (
@@ -73,8 +95,10 @@ export function MapView() {
         center={[center.lat, center.lng]}
         zoom={11}
         zoomControl={false}
+        attributionControl={false}
         className="h-full w-full bg-[#e7eef3]"
       >
+        <AttributionControl position="bottomleft" />
         <MapActions onReady={setMap} />
         {activeBasemap === "amap" && (
           <TileLayer
@@ -126,10 +150,10 @@ export function MapView() {
               <CircleMarker
                 key={station.id}
                 center={at}
-                radius={selected ? (compact ? 9 : 8) : compact ? (station.fareScope ? (onRoute ? 6.5 : 5) : 4) : onRoute ? 5 : station.fareScope ? 3.5 : 3}
+                radius={dotRadius(selected, !!onRoute, station.fareScope)}
                 pathOptions={{
                   color: selected ? "#2563eb" : "#ffffff",
-                  weight: 1.5,
+                  weight: selected ? 1.5 : zoom >= 15 ? 1.2 : 0.8,
                   fillColor: selected ? "#2563eb" : station.fareScope ? lineColor(station.lines[0] ?? "") : "#94a3b8",
                   fillOpacity: 1,
                 }}
@@ -184,7 +208,7 @@ export function MapView() {
           </button>
         </div>
 
-        <div className={`pointer-events-auto absolute left-3 flex max-w-[70%] flex-wrap gap-2 ${compact ? "top-16" : "bottom-3"}`}>
+        <div className={`pointer-events-auto absolute left-3 flex max-w-[70%] flex-wrap gap-2 ${compact ? "top-16" : "bottom-10"}`}>
           <LayerButton active={showLines} onClick={() => setShowLines(!showLines)}>
             地铁线路
           </LayerButton>
@@ -204,16 +228,23 @@ export function MapView() {
         {(originId || destId) && (
           <div
             className={`pointer-events-auto absolute rounded-2xl bg-white/95 p-3 shadow-lg ${
-              compact ? "bottom-3 left-3 right-3" : "bottom-4 right-4 w-96"
+              compact ? "bottom-8 left-3 right-3" : "bottom-4 right-4 w-96"
             }`}
           >
             {compact && originId && destId && quote && ride ? (
               <>
-                <div className="flex items-baseline justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-sm font-medium text-slate-900">
                     {stationName(originId)} → {stationName(destId)}
                   </span>
                   <span className="shrink-0 text-lg font-semibold text-slate-900">¥ {quote.yuan}</span>
+                  <button
+                    aria-label="关闭"
+                    onClick={clearSelection}
+                    className="-mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
                 <div className="mt-1 truncate text-xs text-slate-500">
                   {ride.legs.map((leg) => leg.lineLabel).join(" → ")} · 换乘 {ride.transfers} 次 · {ride.stops} 站 · 计费{" "}
@@ -226,10 +257,19 @@ export function MapView() {
               </>
             ) : (
               <>
-                <div className="text-sm font-medium text-slate-900">
-                  {originId ? stationName(originId) : "选择起点"}
-                  <span className="px-1 text-slate-400">→</span>
-                  {destId ? stationName(destId) : "再点一个站"}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="text-sm font-medium text-slate-900">
+                    {originId ? stationName(originId) : "选择起点"}
+                    <span className="px-1 text-slate-400">→</span>
+                    {destId ? stationName(destId) : "再点一个站"}
+                  </div>
+                  <button
+                    aria-label="关闭"
+                    onClick={clearSelection}
+                    className="-mr-1 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
                 {originId && destId && quote && ride && (
                   <div className="mt-2 space-y-1 text-sm text-slate-600">
@@ -237,7 +277,8 @@ export function MapView() {
                       推荐乘车：{ride.legs.map((leg) => leg.lineLabel).join(" → ")} · 换乘 {ride.transfers} 次 · {ride.stops} 站
                     </div>
                     <div>
-                      计费里程 {kmLabel(quote.meters)} 公里（最短路径，{quote.bracket}）· 估算票价 <span className="font-semibold text-slate-900">¥ {quote.yuan}</span>
+                      计费里程 {kmLabel(quote.meters)} 公里（最短路径，{quote.bracket}）·{" "}
+                      <span className="whitespace-nowrap">估算票价 <span className="font-semibold text-slate-900">¥ {quote.yuan}</span></span>
                     </div>
                     {quote.meters !== ride.rideMeters && (
                       <div className="text-xs text-slate-500">推荐路径约 {kmLabel(ride.rideMeters)} 公里，票价不按这条路径计算。</div>
