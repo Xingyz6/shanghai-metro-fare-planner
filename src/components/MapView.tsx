@@ -7,6 +7,7 @@ import { edges, lineColor, stationById, stationName, stations } from "../lib/net
 import { findRide, quoteFare } from "../lib/route.ts"
 import { kmLabel } from "../lib/fare.ts"
 import { searchStations } from "../lib/search.ts"
+import { COMPACT_QUERY, useMediaQuery } from "../lib/useMediaQuery.ts"
 import { usePlanner } from "../store/planner.ts"
 import { Button } from "./ui.tsx"
 
@@ -43,6 +44,7 @@ export function MapView() {
   const [map, setMap] = useState<ReturnType<typeof useMap> | null>(null)
   const [query, setQuery] = useState("")
   const [tileTrouble, setTileTrouble] = useState(false)
+  const compact = useMediaQuery(COMPACT_QUERY)
 
   // Stored plans may still hold a basemap id that no longer exists; fall back to AMap.
   const preferred: BasemapId = basemap === "tianditu" ? "tianditu" : "amap"
@@ -124,7 +126,7 @@ export function MapView() {
               <CircleMarker
                 key={station.id}
                 center={at}
-                radius={selected ? 8 : onRoute ? 5 : station.fareScope ? 3.5 : 3}
+                radius={selected ? (compact ? 9 : 8) : compact ? (station.fareScope ? (onRoute ? 6.5 : 5) : 4) : onRoute ? 5 : station.fareScope ? 3.5 : 3}
                 pathOptions={{
                   color: selected ? "#2563eb" : "#ffffff",
                   weight: 1.5,
@@ -182,7 +184,7 @@ export function MapView() {
           </button>
         </div>
 
-        <div className="pointer-events-auto absolute bottom-10 left-3 flex max-w-[70%] flex-wrap gap-2 md:bottom-3">
+        <div className={`pointer-events-auto absolute left-3 flex max-w-[70%] flex-wrap gap-2 ${compact ? "top-16" : "bottom-3"}`}>
           <LayerButton active={showLines} onClick={() => setShowLines(!showLines)}>
             地铁线路
           </LayerButton>
@@ -200,37 +202,62 @@ export function MapView() {
         </div>
 
         {(originId || destId) && (
-          <div className="pointer-events-auto absolute bottom-16 left-3 right-3 rounded-2xl bg-white/95 p-3 shadow-lg md:bottom-4 md:left-auto md:right-4 md:w-96">
-            <div className="text-sm font-medium text-slate-900">
-              {originId ? stationName(originId) : "选择起点"}
-              <span className="px-1 text-slate-400">→</span>
-              {destId ? stationName(destId) : "再点一个站"}
-            </div>
-            {originId && destId && quote && ride && (
-              <div className="mt-2 space-y-1 text-sm text-slate-600">
-                <div>
-                  推荐乘车：{ride.legs.map((leg) => leg.lineLabel).join(" → ")} · 换乘 {ride.transfers} 次 · {ride.stops} 站
+          <div
+            className={`pointer-events-auto absolute rounded-2xl bg-white/95 p-3 shadow-lg ${
+              compact ? "bottom-3 left-3 right-3" : "bottom-4 right-4 w-96"
+            }`}
+          >
+            {compact && originId && destId && quote && ride ? (
+              <>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-sm font-medium text-slate-900">
+                    {stationName(originId)} → {stationName(destId)}
+                  </span>
+                  <span className="shrink-0 text-lg font-semibold text-slate-900">¥ {quote.yuan}</span>
                 </div>
-                <div>
-                  计费里程 {kmLabel(quote.meters)} 公里（最短路径，{quote.bracket}）· 估算票价 <span className="font-semibold text-slate-900">¥ {quote.yuan}</span>
+                <div className="mt-1 truncate text-xs text-slate-500">
+                  {ride.legs.map((leg) => leg.lineLabel).join(" → ")} · 换乘 {ride.transfers} 次 · {ride.stops} 站 · 计费{" "}
+                  {kmLabel(quote.meters)} 公里
                 </div>
-                {quote.meters !== ride.rideMeters && (
-                  <div className="text-xs text-slate-500">推荐路径约 {kmLabel(ride.rideMeters)} 公里，票价不按这条路径计算。</div>
-                )}
-                <div className="text-xs text-slate-400">票价是估算，以闸机和官方票价查询为准。路径按少换乘、再少停站，没有实时时刻。</div>
-                <Button className="mt-2" size="sm" onClick={() => requestCompose(originId, destId)}>
+                <Button className="mt-2 w-full" size="sm" onClick={() => requestCompose(originId, destId)}>
                   添加到规律出行
                 </Button>
-              </div>
-            )}
-            {originId && destId && !quote && (
-              <p className="mt-2 text-sm text-slate-500">这两站不在普通票价范围内，或中间没有可达的普通线路。磁浮和市域机场线需要单独购票。</p>
+                <p className="mt-1.5 text-[10px] leading-4 text-slate-400">票价按最短里程估算，不按蓝线；以闸机为准。</p>
+              </>
+            ) : (
+              <>
+                <div className="text-sm font-medium text-slate-900">
+                  {originId ? stationName(originId) : "选择起点"}
+                  <span className="px-1 text-slate-400">→</span>
+                  {destId ? stationName(destId) : "再点一个站"}
+                </div>
+                {originId && destId && quote && ride && (
+                  <div className="mt-2 space-y-1 text-sm text-slate-600">
+                    <div>
+                      推荐乘车：{ride.legs.map((leg) => leg.lineLabel).join(" → ")} · 换乘 {ride.transfers} 次 · {ride.stops} 站
+                    </div>
+                    <div>
+                      计费里程 {kmLabel(quote.meters)} 公里（最短路径，{quote.bracket}）· 估算票价 <span className="font-semibold text-slate-900">¥ {quote.yuan}</span>
+                    </div>
+                    {quote.meters !== ride.rideMeters && (
+                      <div className="text-xs text-slate-500">推荐路径约 {kmLabel(ride.rideMeters)} 公里，票价不按这条路径计算。</div>
+                    )}
+                    <div className="text-xs text-slate-400">票价是估算，以闸机和官方票价查询为准。路径按少换乘、再少停站，没有实时时刻。</div>
+                    <Button className="mt-2" size="sm" onClick={() => requestCompose(originId, destId)}>
+                      添加到规律出行
+                    </Button>
+                  </div>
+                )}
+                {originId && destId && !quote && (
+                  <p className="mt-2 text-sm text-slate-500">这两站不在普通票价范围内，或中间没有可达的普通线路。磁浮和市域机场线需要单独购票。</p>
+                )}
+              </>
             )}
           </div>
         )}
 
         {tileTrouble && (
-          <div className="pointer-events-auto absolute left-3 top-16 max-w-sm rounded-xl bg-white px-3 py-2 text-xs text-slate-600 shadow">
+          <div className={`pointer-events-auto absolute left-3 max-w-sm rounded-xl bg-white px-3 py-2 text-xs text-slate-600 shadow ${compact ? "top-28" : "top-16"}`}>
             底图没有加载出来。高德栅格从境内服务器取图，请检查网络后重试，或稍后再打开。
           </div>
         )}

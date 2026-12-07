@@ -6,7 +6,7 @@ import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } f
 import { cn } from "../lib/utils.ts"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium transition disabled:pointer-events-none disabled:opacity-40",
+  "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap transition disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       variant: {
@@ -53,7 +53,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 }
 
 export function Badge({ className, children }: { className?: string; children: ReactNode }) {
-  return <span className={cn("inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600", className)}>{children}</span>
+  return <span className={cn("inline-flex items-center whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600", className)}>{children}</span>
 }
 
 export function Modal({

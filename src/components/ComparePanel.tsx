@@ -168,7 +168,7 @@ function PlanRow({
       className={`w-full rounded-2xl px-3 py-3 text-left ${highlight ? "bg-blue-50 ring-1 ring-blue-200" : "bg-white ring-1 ring-slate-100"}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
             {plan.name}
             {plan.verdict === "skip" && (
@@ -181,9 +181,9 @@ function PlanRow({
             {plan.id.startsWith("count-") ? ` · 浪费风险${RISK[plan.wasteRisk]}` : ""}
           </div>
         </div>
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           <div className="text-xl font-semibold text-slate-900">¥ {formatYuanFromFen(plan.totalFen)}</div>
-          <div className={`text-xs ${plan.savingFen > 0 ? "text-emerald-600" : "text-slate-400"}`}>
+          <div className={`whitespace-nowrap text-xs ${plan.savingFen > 0 ? "text-emerald-600" : "text-slate-400"}`}>
             {plan.savingFen > 0 ? `比单程省 ¥ ${formatYuanFromFen(plan.savingFen)}` : plan.savingFen < 0 ? `比单程多 ¥ ${formatYuanFromFen(-plan.savingFen)}` : "基准"}
           </div>
         </div>

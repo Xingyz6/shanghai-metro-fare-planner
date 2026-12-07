@@ -142,11 +142,12 @@ export function TripPanel({ evaluation }: { evaluation: Evaluation }) {
         )}
         {trips.map((trip) => (
           <article key={trip.id} className={`rounded-2xl border px-3 py-3 ${trip.paused ? "border-slate-100 bg-slate-50 opacity-70" : "border-slate-100 bg-white"}`}>
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="font-medium text-slate-900">
-                  {stationName(trip.fromId)} → {stationName(trip.toId)}
-                  <span className="ml-2 text-sm font-normal text-slate-500">{trip.direction === "round" ? "往返" : "单程"}</span>
+            <div className="flex items-start justify-between gap-2 max-md:flex-col">
+              <div className="min-w-0 max-md:w-full">
+                <div className="flex flex-wrap items-baseline gap-x-2 font-medium text-slate-900">
+                  <span className="whitespace-nowrap">{stationName(trip.fromId)} →</span>
+                  <span className="whitespace-nowrap">{stationName(trip.toId)}</span>
+                  <span className="text-sm font-normal text-slate-500">{trip.direction === "round" ? "往返" : "单程"}</span>
                 </div>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   <Badge>{describeRule(trip.repeat)}</Badge>
@@ -155,7 +156,7 @@ export function TripPanel({ evaluation }: { evaluation: Evaluation }) {
                 </div>
                 {trip.note && <p className="mt-1 text-xs text-slate-500">{trip.note}</p>}
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-1 max-md:mt-2 max-md:w-full max-md:justify-end">
                 <IconButton label="在地图上显示" onClick={() => showTrip(trip.fromId, trip.toId)}><MapPinned className="h-4 w-4" /></IconButton>
                 <IconButton label="编辑" onClick={() => { setError(""); editDraft(tripToDraft(trip)) }}><Pencil className="h-4 w-4" /></IconButton>
                 <IconButton label="复制" onClick={() => duplicateTrip(trip.id)}><Copy className="h-4 w-4" /></IconButton>
@@ -172,7 +173,7 @@ export function TripPanel({ evaluation }: { evaluation: Evaluation }) {
           已添加 {trips.filter((trip) => !trip.paused).length} 条行程，预计覆盖 {evaluation.dayCount} 天，{evaluation.rideCount} 乘次
           {evaluation.distanceKnown ? `，估算总里程 ${km(evaluation.distanceMeters)} 公里` : "，部分行程没有可靠里程"}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="ghost" onClick={exportJson}>导出 JSON</Button>
           <Button size="sm" variant="ghost" onClick={exportCsv}>导出 CSV</Button>
           <Button
