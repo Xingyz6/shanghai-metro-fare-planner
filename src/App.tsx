@@ -55,7 +55,7 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <BrandMark />
             <div className="leading-tight">
-              <div className="whitespace-nowrap font-semibold">让上海地铁更实惠</div>
+              <div className="whitespace-nowrap font-semibold">划算的上海地铁</div>
               <div className="text-xs text-slate-400">Shanghai Metro Fare Planner</div>
             </div>
           </div>
