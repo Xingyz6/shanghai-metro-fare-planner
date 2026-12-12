@@ -102,6 +102,35 @@ describe("plan comparison", () => {
     expect((day?.totalFen ?? 0) < (single?.totalFen ?? 0)).toBe(true)
   })
 
+  it("flags a weekend day that costs more than 20 yuan", () => {
+    // 2026-12-12 是周六；花桥 → 龙阳路 单程约 11 元，往返 22 元
+    const weekend = evaluateTrips(
+      [commute({ fromId: "花桥", toId: "龙阳路", repeat: { kind: "dates", dates: ["2026-12-12"] } })],
+      "2026-12-12",
+      "2026-12-12",
+      { qualifies: true, priorYuan: 0 },
+    )
+    expect(weekend.weekendSpree?.fareYuan).toBe(22)
+
+    // 同样的行程放在周一，不算周末
+    const weekdayTrip = evaluateTrips(
+      [commute({ fromId: "花桥", toId: "龙阳路", repeat: { kind: "dates", dates: ["2026-12-14"] } })],
+      "2026-12-14",
+      "2026-12-14",
+      { qualifies: true, priorYuan: 0 },
+    )
+    expect(weekdayTrip.weekendSpree).toBeNull()
+
+    // 周末但没超过 20 元
+    const cheap = evaluateTrips(
+      [commute({ repeat: { kind: "dates", dates: ["2026-12-12"] } })],
+      "2026-12-12",
+      "2026-12-12",
+      { qualifies: true, priorYuan: 0 },
+    )
+    expect(cheap.weekendSpree).toBeNull()
+  })
+
   it("resets the discount across the month boundary inside a range", () => {
     const result = evaluateTrips(
       [

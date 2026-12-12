@@ -1,5 +1,5 @@
 import productsFile from "../data/products.json" with { type: "json" }
-import { addDays, eachDate, formatYuanFromFen, monthKey } from "./dates.ts"
+import { addDays, eachDate, formatYuanFromFen, monthKey, weekday } from "./dates.ts"
 import {
   applyMonthlyDiscount,
   DISCOUNT_RATE,
@@ -66,9 +66,27 @@ export type Evaluation = {
   rides: DiscountRide[]
   plans: PlanResult[]
   bestId: string | null
+  /** 周末里花得最多的那一天；超过 20 元时界面上会出彩蛋。 */
+  weekendSpree: { date: string; fareYuan: number } | null
 }
 
 type DayBucket = { date: string; fareFen: number; rideCount: number }
+
+/** 周末单日花费最高的一天；彩蛋只在超过 20 元时触发。 */
+export const WEEKEND_SPREE_YUAN = 20
+
+function pickWeekendSpree(rides: DiscountRide[]): { date: string; fareYuan: number } | null {
+  const byDate = new Map<string, number>()
+  for (const ride of rides) byDate.set(ride.date, (byDate.get(ride.date) ?? 0) + ride.fareYuan)
+  let top: { date: string; fareYuan: number } | null = null
+  for (const [date, fareYuan] of byDate) {
+    const day = weekday(date)
+    if (day !== 0 && day !== 6) continue
+    if (fareYuan <= WEEKEND_SPREE_YUAN) continue
+    if (!top || fareYuan > top.fareYuan) top = { date, fareYuan }
+  }
+  return top
+}
 
 const priced = productsFile.priced
 const unavailable = productsFile.unavailable
@@ -158,6 +176,7 @@ export function evaluateTrips(
     distanceKnown,
     warnings,
     rides,
+    weekendSpree: pickWeekendSpree(rides),
     plans: ordered,
     bestId: pricedPlans[0]?.id ?? null,
   }

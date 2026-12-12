@@ -93,6 +93,15 @@ export function ComparePanel({ evaluation }: { evaluation: Evaluation }) {
         </div>
       ) : (
         <>
+          {evaluation.weekendSpree && (
+            <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <p className="text-[15px] font-semibold text-amber-900">横辣屋里向，老适意个</p>
+              <p className="mt-1 text-xs leading-5 text-amber-700">
+                {evaluation.weekendSpree.date} 这个周末单日花掉 ¥{" "}
+                {formatYuanFromFen(Math.round(evaluation.weekendSpree.fareYuan * 100))}，在家躺着更省。
+              </p>
+            </div>
+          )}
           {best && <PlanRow plan={best} highlight open={openId === best.id} onToggle={() => setOpenId(openId === best.id ? null : best.id)} />}
           <div className="mt-2 space-y-2">
             {evaluation.plans.filter((plan) => plan.id !== best?.id).map((plan) => (
