@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { evaluateTrips, type TripInput } from "./compare.ts"
+import { breakfastsFrom, evaluateTrips, type TripInput } from "./compare.ts"
 
 function commute(over: Partial<TripInput> = {}): TripInput {
   return {
@@ -111,6 +111,7 @@ describe("plan comparison", () => {
       { qualifies: true, priorYuan: 0 },
     )
     expect(weekend.weekendSpree?.fareYuan).toBe(22)
+    expect(breakfastsFrom(22)).toBe("1.2")
 
     // 同样的行程放在周一，不算周末
     const weekdayTrip = evaluateTrips(

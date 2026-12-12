@@ -75,6 +75,13 @@ type DayBucket = { date: string; fareFen: number; rideCount: number }
 /** 周末单日花费最高的一天；彩蛋只在超过 20 元时触发。 */
 export const WEEKEND_SPREE_YUAN = 20
 
+/** 彩蛋里按一顿早饭 18 元折算能省几顿，保留一位小数。 */
+export const BREAKFAST_YUAN = 18
+
+export function breakfastsFrom(fareYuan: number): string {
+  return (fareYuan / BREAKFAST_YUAN).toFixed(1)
+}
+
 function pickWeekendSpree(rides: DiscountRide[]): { date: string; fareYuan: number } | null {
   const byDate = new Map<string, number>()
   for (const ride of rides) byDate.set(ride.date, (byDate.get(ride.date) ?? 0) + ride.fareYuan)

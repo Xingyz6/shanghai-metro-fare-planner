@@ -2,7 +2,7 @@ import { BarChart3, Lightbulb } from "lucide-react"
 import { useState } from "react"
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import type { Evaluation, PlanResult } from "../lib/compare.ts"
-import { presetBest } from "../lib/compare.ts"
+import { breakfastsFrom, presetBest } from "../lib/compare.ts"
 import { formatYuanFromFen, todayIso } from "../lib/dates.ts"
 import { inclusiveDays } from "../lib/schedule.ts"
 import { usePlanner } from "../store/planner.ts"
@@ -97,8 +97,8 @@ export function ComparePanel({ evaluation }: { evaluation: Evaluation }) {
             <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
               <p className="text-[15px] font-semibold text-amber-900">横辣屋里向，老适意个</p>
               <p className="mt-1 text-xs leading-5 text-amber-700">
-                {evaluation.weekendSpree.date} 这个周末单日花掉 ¥{" "}
-                {formatYuanFromFen(Math.round(evaluation.weekendSpree.fareYuan * 100))}，在家躺着更省。
+                一天花 ¥{formatYuanFromFen(Math.round(evaluation.weekendSpree.fareYuan * 100))}？！推荐 Citywalk 或者躺家里，美美省出{" "}
+                {breakfastsFrom(evaluation.weekendSpree.fareYuan)} 顿早饭钱
               </p>
             </div>
           )}
